@@ -8,3 +8,15 @@ google-auth-oauthlib
 anthropic
 pyyaml
 opencv-python-headless<5
+sqlalchemy>=2.0
+alembic
+pyjwt
+python-multipart
+cryptography
+redis
+celery
+boto3
+stripe
+psycopg[binary]
+httpx
+pytest

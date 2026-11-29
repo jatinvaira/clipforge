@@ -1,25 +1,39 @@
-"""Humour / hype agent. For one live chunk it gets the loudest candidate moments (already found locally, free) with a
-short caption each, and asks the cheap model ONE question: which of these are really hype / funny?
-Token savers: local pre-filter, only top-N moments, captions truncated, compact line format, tiny JSON answer."""
+"""Niche-agnostic hype / insight rating agent for candidate clip windows."""
+from __future__ import annotations
+
 import re
-from . import ai, config, usage
 
-PROMPT = ("Rate GTA 6 stream moments for hype/humour 0-10 (10=hilarious, shocking or epic; 0=dead air, boring, off-topic). "
-          "Lines are id|loudness 0-9|caption. Reply ONLY JSON [{\"i\":id,\"s\":score,\"l\":\"3-6 word label\"}].\n")
+from . import ai, usage
 
 
-def rate(wins, cfg):
-    """Adds win['hype'], win['label'], win['star'] in place. Returns the number of starred moments, or None if the AI was unavailable."""
+def rate(wins: list[dict], cfg: dict, api_key: str | None = None, usage_cb=None) -> int | None:
+    """Annotate candidate windows with hype score, label, and star flag using the active ContentProfile."""
     a = cfg["agent"]
     cand = sorted(wins, key=lambda w: -w["score"])[: a["max_candidates"]]
     if not cand:
         return 0
+    profile_name = cfg.get("profile_name", "Creator")
+    directive = a.get("prompt_template") or (
+        f"Rate {profile_name} moments 0-10 (10=must-watch hook, funny, shocking, or high-value; 0=dead air or filler)."
+    )
+    prompt = (
+        f"{directive}\n"
+        'Lines are id|signal_0_to_9|caption. Reply ONLY JSON [{"i":id,"s":score,"l":"3-6 word label"}].\n'
+    )
     lines = []
     for n, w in enumerate(cand):
         text = re.sub(r"\s+", " ", w.get("transcript", "")).strip()[: a["caption_chars"]] or "(no speech)"
-        lines.append(f"{n}|{int(min(9, w['signal'] * 9))}|{text}")
+        lines.append(f"{n}|{int(min(9, w.get('signal', 0.5) * 9))}|{text}")
     try:
-        res = ai.text_json(a["model"], PROMPT + "\n".join(lines), tag="agent", think="minimal")
+        res = ai.text_json(
+            a["model"],
+            prompt + "\n".join(lines),
+            tag="agent",
+            think="minimal",
+            cfg=cfg,
+            api_key=api_key,
+            usage_cb=usage_cb,
+        )
     except usage.BudgetExceeded:
         return None
     except Exception:

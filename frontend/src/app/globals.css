@@ -1,0 +1,58 @@
+@import "tailwindcss";
+
+:root {
+  --bg-obsidian: #06070b;
+  --bg-panel: #0d1017;
+  --bg-elevated: #141923;
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --accent-coral: #ff3d7f;
+  --accent-cyan: #22d3ee;
+  --accent-emerald: #34d399;
+}
+
+html,
+body {
+  background-color: var(--bg-obsidian);
+  color: #f3f5f9;
+  font-family: var(--font-sans), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: var(--font-mono), monospace;
+}
+
+.studio-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.glow-coral {
+  box-shadow: 0 0 60px -12px rgba(255, 61, 127, 0.45);
+}
+
+.glow-cyan {
+  box-shadow: 0 0 60px -12px rgba(34, 211, 238, 0.35);
+}
+
+.glass-card {
+  background: linear-gradient(160deg, rgba(20, 25, 35, 0.85), rgba(10, 12, 18, 0.92));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  backdrop-filter: blur(16px);
+}
+
+@keyframes pulse-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}
+
+.eq-bar {
+  animation: pulse-bar 1.2s ease-in-out infinite;
+  transform-origin: bottom;
+}
